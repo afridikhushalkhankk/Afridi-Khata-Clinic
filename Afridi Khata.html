@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFRIDI KHATA - Dr Khushhal Khan Afridi Clinic - Excel Data</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#f1f5f9;padding:8px;padding-bottom:110px;overflow-x:hidden}
+h1{text-align:center;color:#0f766e;margin:5px 0;font-size:17px}
+#status{text-align:center;font-size:12px;color:#64748b;margin-bottom:8px}
+.box{background:#fff;padding:10px;border-radius:10px;margin-bottom:8px;box-shadow:0 1px 5px #0001}
+input{width:100%;padding:10px;margin:4px 0;border:1px solid #cbd5e1;border-radius:7px;font-size:13px}
+button{width:100%;padding:9px 8px;border:0;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-green{background:#0f766e;color:#fff}.btn-red{background:#dc2626;color:#fff}.btn-orange{background:#ea580c;color:#fff}.btn-back{background:#334155;color:#fff;width:auto;padding:6px 12px;font-size:12px}.btn-grey{background:#e2e8f0;color:#334155}
+.btn-sm{width:auto;padding:5px 9px;font-size:11px;border-radius:6px}
+.flex{display:flex;gap:6px}.flex button{flex:1}
+.home-top-bar{display:flex;justify-content:flex-end;align-items:center;margin-bottom:6px;position:relative}
+.sort-wrap{position:relative;display:inline-block}
+.btn-sort{width:auto;padding:5px 10px;font-size:11px;font-weight:700;border-radius:7px;background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1;display:inline-flex;align-items:center;gap:4px}
+.sort-menu{display:none;position:absolute;right:0;top:110%;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 4px 12px #0002;min-width:175px;z-index:20;overflow:hidden}
+.sort-menu.open{display:block}
+.sort-item{width:100%;text-align:left;background:#fff;color:#0f172a;padding:8px 10px;font-size:12px;font-weight:600;border-radius:0;border-bottom:1px solid #f1f5f9}
+.sort-item:last-child{border-bottom:0}
+.sort-item.active{background:#f0fdfa;color:#0f766e;font-weight:800}
+.total{display:flex;gap:4px;text-align:center}.total div{flex:1;background:#fff;padding:8px 2px;border-radius:8px;font-size:11px}.total span{font-size:14px;font-weight:800;display:block}
+.page{display:none}.page.active{display:block}
+.cust{background:#fff;border-radius:10px;padding:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 1px 3px #0001}
+.cust b{font-size:14px}.cust small{color:#64748b}
+.bal{font-weight:800;white-space:nowrap;margin-left:8px}.bal.red{color:#dc2626}.bal.green{color:#16a34a}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;gap:6px;padding:8px;border-top:1px solid #e2e8f0}
+.nav button{flex:1}
+.tx{border-bottom:1px solid #e2e8f0;padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tx-actions{display:flex;gap:4px;margin-top:4px;justify-content:flex-end}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+@media print{
+  body{background:#fff;padding:0;padding-bottom:0}
+  .nav,.btn-back,.flex,.home-top-bar,#search,.box:has(#search),.tx-actions{display:none!important}
+  .box,.cust{box-shadow:none;border:1px solid #e2e8f0}
+}
+</style></head><body>
+<h1 id="appTitle">📒 AFRIDI KHATA</h1>
+<div id="status">🔄 Firebase Sync Initializing - 569 Customers</div>
+
+<div id="page-home" class="page active">
+  <div class="home-top-bar">
+    <div class="sort-wrap" id="sortWrap">
+      <button type="button" class="btn-sort" id="sortBtn" onclick="toggleSortMenu(event)">⇅ Sort: <span id="sortLabel">A–Z</span></button>
+      <div class="sort-menu" id="sortMenu">
+        <button type="button" class="sort-item active" data-sort="name-asc" onclick="setSort('name-asc')">🔤 Name (A–Z)</button>
+        <button type="button" class="sort-item" data-sort="bal-desc" onclick="setSort('bal-desc')">🔴 Balance: High → Low</button>
+        <button type="button" class="sort-item" data-sort="bal-asc" onclick="setSort('bal-asc')">🟢 Balance: Low → High</button>
+      </div>
+    </div>
+  </div>
+  <div class="total">
+    <div>Total Customers<span id="tCustomers">0</span></div>
+    <div>Total Udhar<span id="tUdhar" style="color:#dc2626">0</span></div>
+    <div>Total Recovery<span id="tWasuli" style="color:#16a34a">0</span></div>
+    <div>Total Balance<span id="tBaqaya" style="color:#2563eb">0</span></div>
+  </div>
+  <div class="box"><input id="search" placeholder="🔍 Search Customer..."></div>
+  <div class="flex">
+    <button class="btn-green" onclick="showPage('add-customer')">➕ New Customer</button>
+    <button class="btn-orange" onclick="window.print()">🖨️ Print</button>
+  </div>
+  <div id="list" style="margin-top:8px"></div>
+</div>
+
+<div id="page-setting" class="page">
+  <div class="box">
+    <h3 style="margin:0 0 8px 0">⚙️ Setting</h3>
+    <div class="set-row"><span>Khata Name</span><b id="setKhataName">AFRIDI KHATA</b></div>
+    <div class="set-row"><span>Total Customers</span><b id="setTotalCust">0</b></div>
+    <div class="set-row"><span>Total Balance</span><b id="setTotalBal">Rs 0</b></div>
+    <div class="set-row"><span>Mode</span><b>🌐 Offline + Firebase Sync</b></div>
+    <div class="set-row"><span>Firebase</span><b id="setFbStatus">🔄 Connecting...</b></div>
+    <div class="set-row"><span>Source</span><b>Excel - 22 Nov 2022 to 10 Dec 2026</b></div>
+  </div>
+  <div class="box">
+    <h3 style="margin:0 0 8px 0">✏️ Khata Ka Naam Badlein</h3>
+    <input id="newKhataName" placeholder="Naya Naam Likhein">
+    <button class="btn-green" onclick="saveKhataName()">Save Name</button>
+  </div>
+  <div class="box">
+    <h3 style="margin:0 0 8px 0">💾 Backup</h3>
+    <button class="btn-orange" onclick="exportBackup()">📥 Backup Download Karein (JSON)</button>
+  </div>
+  <div class="box">
+    <h3 style="margin:0 0 8px 0">⚠️ Danger Zone</h3>
+    <button class="btn-red" onclick="clearAllData()">🗑 Saara Data Delete Karein</button>
+  </div>
+  <div class="box" style="text-align:center;color:#64748b;font-size:12px">
+    Afridi Khata - Excel Version<br>Dr Khushhal Khan Afridi Clinic Bakrabad<br>Version 3.1 - Firebase Firestore Connected
+  </div>
+</div>
+
+<div id="page-customer" class="page">
+  <button class="btn-back" onclick="showPage('home')">⬅ Back</button>
+  <div id="custDetail" class="box" style="margin-top:8px"></div>
+  <div class="flex">
+    <button class="btn-red" onclick="openTx('udhar')">➕ Udhar</button>
+    <button class="btn-green" onclick="openTx('wasuli')">💰 Wasuli</button>
+  </div>
+  <div id="txList" class="box" style="margin-top:8px"></div>
+  <div class="flex">
+    <button class="btn-orange" onclick="editCustomer()">✏️ Edit Customer</button>
+    <button class="btn-red" onclick="deleteCustomer()">🗑 Delete</button>
+  </div>
+</div>
+
+<div id="page-add-customer" class="page">
+  <button class="btn-back" onclick="showPage('home')">⬅ Back</button>
+  <div class="box">
+    <h3>New Customer</h3>
+    <input id="newName" placeholder="Customer Name *">
+    <input id="newPhone" placeholder="Phone (optional)">
+    <input id="newOpen" type="number" min="0" step="any" placeholder="Opening Udhar (optional)">
+    <button class="btn-green" onclick="addCustomer()">Save Customer</button>
+  </div>
+</div>
+
+<div id="page-tx" class="page">
+  <button class="btn-back" onclick="backToCustomer()">⬅ Back</button>
+  <div class="box">
+    <h3 id="txTitle">Transaction</h3>
+    <input id="txAmt" type="number" min="0" step="any" placeholder="Amount">
+    <input id="txDet" placeholder="Detail (e.g. Medicine / Cash)">
+    <button class="btn-green" onclick="saveTx()">Save</button>
+  </div>
+</div>
+
+<div class="nav">
+  <button onclick="showPage('home')">🏠 HOME</button>
+  <button onclick="showPage('setting')">⚙️ SETTING</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Firebase Configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBp2UEVHjIATgZAktYtraPT6xDZ7Zr4D0E",
+  authDomain: "afridi-khata-clinic.firebaseapp.com",
+  projectId: "afridi-khata-clinic",
+  storageBucket: "afridi-khata-clinic.firebasestorage.app",
+  messagingSenderId: "998389241506",
+  appId: "1:998389241506:web:6c01f3e9ffd5846f8ba9fb",
+  measurementId: "G-K1KEN11FVR"
+};
+
+let db = null;
+let khataDocRef = null;
+let fbConnected = false;
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+  khataDocRef = db.collection('khata_app').doc('afridi_khata_main');
+} catch (err) {
+  console.warn('Firebase init warning:', err);
+}
+
+// Excel Data: [Name, Khata Balance] - Positive = Udhar (Customer ne dena hai), Negative = Clinic ne dena hai
+const IMPORTED=[["Abdul Aziz, Orakzai",880],["Abdul Ghafar Sherkhankhel",850],["Abdul Ghafoor Torkhel",840],["Abdul Hakim, Haji baghan Ibrah",0],["Abdul Hameed",570],["Abdul malik, Zarin makikhel (Farooq)",2750],["Abdul Samad (Stana Gul Mastalkhel)",150],["Abdul wahab, Gulwazir",730],["Abdul Wahid",7820],["Abdullah Jan, Stana Gul kariga",0],["Abdullah Noor, Mia Jan",580],["Abdullah, Qimatai",6330],["Abid, Badan",460],["Abid, Chinar Madarkhel",1500],["Abid, Dawai",1830],["Abid, Safir",250],["Abubakar, Ahmad Shah (Walaykhel)",6680],["Abuzar, Siraj",4060],["Adal Shah, Karigar",0],["Adil, janori Madarkhel",1290],["Adil, Zila khan",0],["Adnan Mishaqkhel",500],["Aftab, Zangi Badakhel",1290],["Ahmad shah",480],["Ahmad shah, Ibrahimkhel",830],["Ahmad, Jinab Shah",-330],["Ajab Gul, Manan",100],["Ajab, Nughman Haji",-500],["Ajmal, Ahmad Shah, Walaykhel",2660],["Akhtar Gul Qaroonkhel",0],["Akhtar wali, Gulabkhel ibrahim",0],["Akram Madarkhel",760],["Alabakht",460],["Alam khan, Kalam khan",0],["Ali akbar Mandokhel",680],["Aliman shah Mazidkhel",0],["Aliman, Palawan",2150],["Allah Noor, Muhtaram",0],["Almas Qaroonkhel",5990],["Amaldar Abdalkhel",990],["Aman Gul, Aleem khan",2560],["Amanat, yaseen Qaroonkhel",4610],["Amat Khan, Luqman",0],["Ameen Gul, Sangokhel",1960],["Amin Gul, Amatkhel",0],["Amir, Ahmad Shah",5460],["Amjid Qaroonkhel",3300],["Angoor Badakhel",12790],["Anwar Badakhel",-20],["Anwar Orakzi",80],["Aqalbad shah, Ahmad shah",400],["Arab",500],["Arabistan, Gul wazir",1000],["Arbaz, Abdalkhel Haji",2710],["Arif PTI",1250],["Arif, Chinar Kulikhel",1200],["Arman Gul Zakhakhel",17110],["Asad ullah, Silab",780],["Aseel Muhammad, Farhad Ali Q",800],["Ashna Gul",1660],["Ashna gul Qaroonkhel",350],["Ashraf Turkhel",1085],["Ashraf, Abdalkhel",0],["Asim Marki",1860],["Askar Abdalkhel",830],["Atif, Ahmad Jan Mandokhel",1100],["Atif, C/O Rahman Gul Badakhel",430],["Atlas Ameer Khan",8760],["Atta ullah, Gul mat Sakandakhe",630],["Atta Ullah, kalam khan",1370],["Awal Jan Qaroonkhel",4400],["Awal zib",130],["Ayat",1880],["Ayub khan maniakhel",1200],["Aza Noor, Atlas",5710],["Azad Khan",10180],["Azmat Haji, Khalid",1130],["Azmat walekhel",0],["Azmat, Badakhel",80],["Azmat, Usman Shah",1960],["Badar Gul",235],["Badar, Gul wazir haji",1030],["Baitullah, Khatir",550],["Banaras Mishakhel",2670],["Barakat, Mandokhel",80],["Barakat, Orakzi",100],["Basir, Saidamir jan",0],["Baz Muhammad SaeedUllah Zakuk",310],["Burhan Qari",0],["Chinar Madarkhel",2390],["Dadoor, Sherkhankhel",0],["Daulat Khadaqkhel",450],["Dawai Khan",0],["Dawal Jan Abdalkhel",390],["Dawar jan, Mandokhel",0],["Dawood Abdalkhel",1310],["Dawood Ibrahimkhel",150],["Dawood, Qayum",3200],["Dil akbar, Gul Hayat",3880],["Dunia Gul",21900],["Dunia Said",180],["Dust Muhammad, SafeelSubidar",0],["Edat Shah, Ahmad shah",830],["Essa Khan",540],["Faheem, Qismat Abdalkhel",350],["Faiz Ullah, juma gul",690],["Farhad, Ahmad Shah, Khanat Shah (Walaykhel)",12230],["Farhad, Saida Gul Walaykhel",0],["Farid, Azim",2310],["Farman Abid, Miraj, Shamsher",0],["Fateh Muhammad Mandokhel",1530],["Fateh noor",550],["Fateh, Rahid badakhel",540],["Fatey Jan Abdalkhel, Near Al",750],["Fatey Jan, Wazir, Abdalkhel",2900],["Fawad, Said Ameer Badakhel",70],["Fayaz, walekhel",1000],["Fazal Hadi, Pasinai",0],["Fazal Makikhel",2710],["Fazal Meer, Shalmin",1020],["Fazal, Atlas Haji",1230],["Fazal, Haji Baghan",1520],["Fazal, khyal Baz",710],["Fizan, Shafi Kulikhel",220],["Ghafoor Madarkhel",300],["Ghafoor, Janas",660],["Ghafoor, Usman haji",410],["Ghani Haji",50],["Ghani Turkhel",1270],["Ghulam jan Abdalkhel",200],["Ghuncha Gul, Manan",700],["Gohar Ayub",450],["Gohar, walat Haji",220],["Gul Baz Badakhel",7365],["Gul Baz Multankhel",800],["Gul Hayat, Malim",310],["Gul Khoban",740],["Gul Mar Jan",7795],["Gul Muhammad Turkhel",1180],["Gul nabi, Mirza Haji",0],["Gul Nawaz Mishaqkhel",0],["Gul nawaz, mangal Qaroonkhel",3140],["Gul Rahman, Subidar",0],["Gul Said",650],["Gul Tan",80],["Gul Wahid",865],["Gul Wali, Khyal Baz",1220],["Gul War Shah",2170],["Gul wazir, Mandokhel",1150],["Gul wazir, Waqar",2000],["Gul Zad, Rashid",5740],["Gul Zar, kherdin",880],["Gula baz haji, Shahid",0],["Gulab, Ayub Turkhel",550],["Gulyamin Makikhel",0],["Guman Shah",430],["Habib Ur Rehman, Walat Haji",3740],["Haji Gul Badakhel",330],["Haji Gul Qaroonkhel",260],["Haleem marki",720],["Haleem, kalam khan",470],["Hamid, Rahid",430],["Hamza, Jangir, Qaroonkhel",0],["Haq Nawaz",0],["Hashmat, Khan BadShah",620],["Hayat wali, Sangokhel",800],["Hazrabat",1290],["Hazrat Ali Khan Khel, Tooth",2900],["Hazrat khan, Matai",1270],["Hazrat Ullah Badakhel",3370],["Hazrat Ullah Qaroonkhel",29950],["Hazrat Wali Walaykhel",1250],["Hazrat Wali, Hanif Abdalkhel",0],["Hikmat Madarkhel",7810],["Hikmat Mandokhel",15170],["Hisar Umarkhel",0],["Hussain Akbar Abdalkhel",1220],["Ibraheem, Dawai",980],["Ibraheem, Ghani Haji Madarkhel",600],["Ibrahim Shinwari",0],["Ibrahim, Amjid",18150],["Ibrahim, Kalam Khan",500],["Ihsan ullah Mandokhel",300],["Ihsan Ullah Qari",1840],["Ihsan ullah, Ayub",100],["Ihsan, Islam ibrahimkhel",550],["Ihtisham, Siraj",1510],["Ihtisham, Tika Khan",8550],["Ikhtyar Gul, Mirza",350],["Ikhtyar, Rabit Qari Ibrahimk",0],["Ilyas Madarkhel",1200],["Imdad Mastalkhel",5750],["Imran, Mirzad",0],["Imran, Nughman",1340],["Imran, Said akbar, Karigar",0],["Inayat Sherkhankhel",800],["Iqbal jan Turkhel",2430],["Iqbal Skandarkhel",440],["Iqbal, Mandokhel",0],["Iran shah, Fateh din Walykhel",900],["Iraq Maniakhel",1870],["Ishfaq, Gulwazir Mazidkhel",650],["Islam Mandokhel",5340],["Ismael Mandokhel",800],["Ismael, madarkhel",0],["Ismail, Gul mat Qaroonkhel",0],["Israr Kolikhel",680],["Israr Qaroonkhel",31170],["Jalal Subidar, zarmat",3890],["Jalil Mishaqkhel",0],["Jalil Skandar khel",0],["jamat, Azmat Haji",0],["Jameel, Akakhel",450],["Jamshaid, Marki",0],["Jan muhammad, Amir Walykhel",1270],["Jan Said Qaroonkhel",0],["Jan said, Gul said",0],["Jan Wali, Walat",460],["Janai, Rashid",0],["Janan, Nabi Jan",0],["Janas, Musa",0],["Jangir, Maloom Haji, Noor Wal",0],["Jangir, Noorzid kolikhel",550],["Jangriz Madarkhel",1020],["Jangriz, Naqib ullah, Kulikhel",760],["Janzib, Aqal Khan, Karigar",0],["Javed, Atlas haji",0],["Javed, Sawat Khan",200],["Javed, Silab",810],["Juma Bad",0],["Kabir, Aman khan",2600],["Kalam, Shah zamir haji",0],["Kamar Zaman, Karigar",540],["Kamran Matai",0],["Kamran, Awal Bad Shah",80],["Kamran, Rubia Khan",0],["Khafid, Minak",870],["Khaista Gul",120],["Khaista Jan Mastal Khel Man",2580],["Khaista Rahman Torkhel",0],["Khaista Sher Mazidkhel",0],["Khalid Shah",2260],["Khan khel, Tooth",5440],["Khan sahib, Janai",500],["Khan Said, Haji Banair",3310],["Khan Sher Qari",1180],["Khan wazir, Adil, Mansoor Skan",450],["Khan Zali, Tooth",0],["Khana Gul, Ghufran Sakandakhe",0],["Khana Gul, Juma Gul",12975],["Khana Gul, Noor Khaliq Mondo",2780],["Khana Gul, Sangokhel",40],["Khana Jan Mandokhel",1260],["Khana jan, Bakhmal",0],["Khatir walekhel",1290],["Khitab, Safir",1150],["Khiwa Gul",2940],["Khujmat, Nughman Torkhel",0],["Khyal Abad, Mauri Gul",170],["Khyal Bad Shah",0],["Khyal Khan, Zila khan",80],["Kiamia Gul, Naik amal Sherkhan",1050],["Kiramat Ullah",820],["Kitab Gul Badakhel",3540],["Lal Ghamir",700],["Lal Marjan, Khan badshah",980],["Lal Shahgul, Sheraz Qaroonkhel",2650],["Lalmat sher, khaista sher",0],["Lalza Khan",3780],["Maeen Gul, Safir",290],["Mafi Gul Haji",2180],["Maghul Jan Madarkhel",100],["Mahed, Wahid, Mandrikhel",200],["Majeed, Iqbal",500],["Malaik",610],["Malak Abdalkhel",3980],["Malak Jan Ibrahimkhel",0],["Malak taj, Min askar",150],["Malik, Khyal Baz",1370],["Malim, Gul Hayat",1090],["Malki Jan Amatkhel",0],["Maloom, Hunar Shah",1830],["Manan Mandrikhel",710],["Mas Khan, Shahid",0],["Masawood, Qaroonkhel",0],["Masri khan, Musawir",0],["Mati Qambarkhel",680],["Mauri Gul, Ibrahimkhel",10040],["Maveez Haji",2600],["Mavin",2130],["Mehtab, Safir",550],["Min Askar Abdalkhel",3260],["Mina Baz, Khyal Baz",1480],["Mina baz, Sher Muhammad Qaroon",3340],["Mina Gul mandokhel",1650],["Mina Gul Skandarkhel",0],["Minak",500],["Minar khan, Ameer khan",2320],["Mir wali abdalkhel",1550],["Miran Gul Badakhel",1200],["Mirzaman Shinwari",130],["Miwa Khan Turkhel",3110],["Miwa Noor",5150],["Mobeen, Khan Said",1180],["Mosam, Awal Jan Qaroonkhel",1550],["Mother, Amin Jan Skandarkhel",2140],["Mother, Khalid shah",250],["Mother, kitab Gul badakhel",0],["Mother, Siraj",0],["Mubarak",1850],["Mudassir, Qimatai",6270],["Muhammad Sadin",0],["Muhammad Umar, Walaykhel",7380],["Muhammad Wali, Haji Walat",0],["Muhammad Wali, Noor Wali Mon",2160],["Muhammad, Ahmad shah walekhel",0],["Muhib",5],["Mujahid, Ahmad shah Walekhekl",750],["Mujahid, Sawid",1820],["Mujeeb Abdalkhel",0],["Munawar",3060],["Munsif",8310],["Muntazair, Makin",1150],["Muqadar, khyal marjan, Chinar",50],["Muqadas, Mir Zaman Shinwari",1520],["Murad, Anwar Badakhel",1620],["Mustafa, Nasib Qaroonkhel",2000],["Mustaqim",830],["Nabi Gul, Khankhel",1200],["Nabi Haji Badakhel",0],["Nabi said, Jan wali mazidkhel",480],["Naeem Khadaqkhel",1490],["Naeem, Zarbat Qaroonkhel",1730],["Naik Amal, Sherkhankhel",900],["Naik Muhammad Qasamkhel",280],["Naik Nawaz, Gulabi Haji Mandokh",500],["Naik Shah, Gul Khoban",680],["Naikdar, Amaldar abdalkhel",1220],["Naseem, Abdul manan Badakhel",0],["Nasib Qaroonkhel",550],["Nasib, Rashid khyal Baz",760],["Nasir, Qisar",10145],["Nasir, Zangi",350],["Nasrat Maniakhel",2120],["Naveed Kulikhel",2630],["Naveed, Silab",60],["Nawaz, Ameer khan Skandar khel",1800],["Nawaz, Said Rafiq Kolikhel",600],["Nazir, Aleem Khan",2660],["Nazir, Saidamir jan",0],["Niaz Ali, Shahzada Abdalkhel",670],["Niaz Haji, Wahab Badakhel",3980],["Niaz Mir, Daulat Shah",600],["Niqab Shah",175],["Nizam, khairdeen",0],["Noor alam, Majeed Usmankhel",140],["Noor Gul Qaroonkhel",4270],["Noor Hussain Badakhel",130],["Noor Jamal, Maniakhel",970],["Noor Khan Madarkhel",0],["Noor Muhammad Mandokhel",400],["Noor Shad Qaroonkhel",360],["Noor zali, Walat Haji",1190],["Noorul Amin",1820],["Noorul Haq Sakandarkhel",0],["Nughman Haji Qaroonkhel",4840],["Pakistan",1730],["Parviaz, Shazad",1500],["Pasinai Mishakhel",16610],["Pervaiz, Tika Khan Qaroonkhel",650],["Qasim, Abdul manan Badakhel",0],["Qayum major",3110],["Qimat Mandokhel",13440],["Qimat Shinwari",1950],["Qimia Gul Sherkhankhel",3880],["Rafiq, Marifat, Essa Khan",1000],["Rahat, Akhtar Gul",200],["Rahid, Gulab khan",650],["Rahid, Khadi Gul",1030],["Rahid, major Qaroonkhel",0],["Rahim dad, Makikhel",0],["Rahim Gul Qaroonkhel",550],["Rahim Ullah Khadaqkhel",570],["Rahman Gul, Imdad",4630],["Rahman Gul, Miraj badakhel",0],["Rahman Gul, Sajad Madarkhel",1400],["Rahman Ullah, Hisar Umarkhel",0],["Rahman Ullah, Rustam Makikhel",0],["Rahman, Ghuncha Gul",1510],["Rahmat Makikhel",500],["Rajadin",810],["Rajid, Gul Hayat",3650],["Ramdad, Baghdad Karigar",0],["Rasool Jan Abdalkhel",0],["Rasool Khan, Abdul manan",0],["Rasool khan, Aman Khan",500],["Rauf, Abdul Satar",3310],["Raz Muhammad Sherinai karigar",650],["Rehan Badakhel",600],["Rizwan, Maghul Jan",7580],["Rohul Ameen, Ghani",1660],["Roman, Akhtar Shah, Badakhel",60],["Sabir Gul, Stana Gul mastalkhe",3810],["Sabir, Amir Madarkhel",0],["Sadam, Gul Zar",850],["Sadiq",500],["Saeed Abdulkhel, Balak wala",2800],["Saeed, Atlas Haji",0],["Saeed, Jan Bakht",0],["Saeed, Kalam Khan",2370],["Safir, Duranai",0],["Safir, Usman Haji",2330],["Sahib Gul, Gul khuban",250],["Sahib Jan haji",1650],["Sahib khan Mandokhel",30],["Said Akbar Orakzi",1500],["Said bilal Abdalkhel",150],["Said Jan, saba Gul",1830],["Said Kareem, Khaista Gul Torkh",0],["Said Khan Waleykhel",17895],["Said Maroof, Banair haji",6410],["Said Muhammad, Burhan",1100],["Said Nawaz, Ahmad",330],["Said Rafiq, kulikhel",0],["Said rahman Shinwari",400],["Said Rahman, Nasrat kulikhel",5800],["Said Umar, Niaz Haji",480],["Said Zaman Kulikhel",0],["Saida Gul Walaykhel",850],["Saida Khan, Tikakhan",0],["Saif Ullah Karigar",250],["Saifur, Bashar Makikhel",300],["Sajid, Jabran",3210],["Salam, Sarjan Karigar",550],["Salamat Badakhel",1150],["Salamat Makikhel",1150],["Salamat Qaroonkhel",2350],["Sami ullah",700],["Samin, Manan mandrikhel",850],["Samin, Said nabi Qaroonkhel",970],["Sangeen, Naik Amal (Khan badsha)",80],["Saqib, Ghulam jan Abdalkhel",580],["Sarmast",0],["Sartaj, Asad Walaykhel",2620],["Sawab, Nugman Qaroonkhel",4050],["Sawab, Rahman Gul mandokhel",530],["Sawid",190],["Shaded, Khan badshah abdalkhel",600],["Shah Baz, Anwar",200],["Shah Jihan, Siraj",1120],["Shah Mast",0],["Shah Muhammad, Karigar",450],["Shah Muhammad, Maveez Haji",840],["Shah Wazir, Khyal Wazir",30],["Shah Zameer, Khatir",500],["Shah Zib, Zauta Khan",250],["Shahab Khan Sherkhankhel",700],["Shahid mishakhel Nihr",0],["Shahid, Pasinai",9370],["Shahzad, Zahid, Torkhel",0],["Shaji Karigar",3290],["Shaji, Badakhel",0],["Shakil, Asim",0],["Shakil, Fazal Fareedkhel",0],["Shakil, Manan Mandrikhel",4280],["Shakir ullah haji",0],["Shakir, Ishfaq",630],["Shalmin, Abdalkhel",2670],["ShaMani",840],["Shamat Khan",510],["Shamshad Madarkhel",4640],["Shamsher kulikhel",0],["Shamsher, Maroof Sipai",2740],["Shan, Walat Haji",2550],["Shana Gul Mishaqkhel",0],["Shapur",660],["Sharif Kulikhel",0],["Sharokh",350],["Shawrang Torkhel",300],["Sher azam, Wahid Mandrikhel",500],["Sher Khan, Waqar Badakhel",0],["Sher Muhammad Amatkhel",1870],["Sher Muhammad Karigar",700],["Sher Muhammad, Burhan",500],["Sher Torkhel",0],["Sher Zamin Makikhel",150],["Sherzali Teacher",900],["Sherzali, khan khel, Tooth",1340],["Shoaib, Tika khan Qaroonkhel",1860],["Shoaib, Yousaf Abdalkhel",5390],["Siddiq Mishaqkhel",400],["Siddiq, Aleem Khan Madarkhel",-500],["Siddiq, Haji Khalil",0],["Siddiq, Rahman Ullah",6970],["Sifat Qari Abdalkhel",490],["Silab",700],["Sinab, Bazar",8935],["Socha Gul Turkhel",1980],["Spin Gul Badakhel",620],["Spin Gul Qaroonkhel",4310],["Spin Ibrahimkhel",8020],["Stana Gul Karigar",1250],["Stana Gul Mastalkhel",1360],["Stara jan, Abdalkhel",290],["Sturi, Haji Rehman Qaroonkhel",0],["Subat",700],["Subat, Hunar shah",250],["Sudair, khan khel Tooth",2310],["Suliman, Zauta Khan",1080],["Sunat Haji, Hamza",600],["Tahir Ibrahimkhel",16480],["Tahir Kulikhel",1250],["Tahir, Ghafoor kolikhel",600],["Talha Turkhel",480],["Talib Darzikhel",0],["Tamash, Sahar Gul MishaKhel",5660],["Tariq, Alif Khan Sherkhankhel",1100],["Tariq, Sherdin",0],["Taweez, ibrahimkhel",3890],["Taza Gul, Zauta Khan",2000],["Tika Khan Qaroon khel",3080],["Torkham, Asad Walaykhel",8700],["Tur Gul, Sahil",1980],["Umar, Rauf Qaroonkhel",6315],["Usman Qaroonkhel",100],["Usman, Iqbal Mandokhel",1030],["Usman, Siraj Ibrahimkhel",3800],["Wahid Gul Mandrikhel",2390],["Wahid Shah, Spin",0],["Waras, Yunas Badakhel",2810],["Yar zada",350],["Yaras Khan",840],["Yarmat Abdalkhel",490],["Yarmat Shah",6590],["Yaseen, Amanat Qaroonkhel",2480],["Yaseen, Burhan",730],["Yaseen, Qimat Mandokhel",0],["Yasir Ahmad Shah",300],["Yunas, Banair Haji",11360],["Yusaf, Khyal Baz",270],["Zabih Ullah badakhel",1280],["Zabit Qaroonkhel",350],["Zabit, Zahid Abdalkhel",15800],["Zahid Ullah, Iqbal Mandokhel",0],["Zahid, Junaid Badakhel",0],["Zahir Haji",0],["Zahir Ibrahimkhel",3690],["Zahir Mandokhel",200],["Zahir Shah, Chinar madarkhel",2890],["Zakir, islambadshah",850],["Zaman Shah kulikhel",0],["Zameer Abdalkhel",0],["Zamin Khan Abdalkhel",3120],["Zar Shah, Saliman",0],["Zar wahid Qaroonkhel",0],["Zara Khaza",0],["Zarbat Qaroonkhel",6015],["Zarghun Shah, Munir",340],["Zarif Qaroonkhel",10350],["Zarman Madarkhel",3930],["Zarmat khan, Rajadin",1430],["Zarmati",3410],["Zayari Gul, Bakhti Haji",0],["Zeeshan, Majeed Usmankhel",600],["Zeeshan, Mergha jan",1100],["Ziaulhaq, Tariq Sherkhankhel",4940],["Zina Gul",5095],["Zinat Usmankhel",2100],["Zohaib, Hakeem Gul Torkhel",670]];
+
+let data = [];
+let activeCustomerId = null;
+let pendingTxType = 'udhar';
+let khataName = 'AFRIDI KHATA';
+let currentSort = 'name-asc';
+let isSyncingFromCloud = false;
+
+const KEY = 'afridi_khata_EXCEL_v2';
+const NAME_KEY = 'afridi_khata_EXCEL_name_v2';
+const IMPORT_KEY = 'afridi_khata_EXCEL_imported_v2';
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str);
+}
+
+function setSyncStatus(text, isOnline) {
+  const el = document.getElementById('status');
+  if (el) el.innerText = text;
+  const setFb = document.getElementById('setFbStatus');
+  if (setFb) {
+    setFb.innerText = isOnline ? '✅ Connected (afridi-khata-clinic)' : '📴 Offline / Local Cache';
+  }
+}
+
+function normalizeCustomers(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map((c, idx) => {
+    const entries = Array.isArray(c.entries) ? c.entries.map((e, eIdx) => ({
+      id: e.id || ('tx_' + (c.id || idx) + '_' + eIdx),
+      type: e.type === 'wasuli' ? 'wasuli' : 'udhar',
+      amt: Number(e.amt) || 0,
+      det: String(e.det ?? ''),
+      date: String(e.date ?? '')
+    })) : [];
+    return {
+      id: String(c.id || ('c_' + idx)),
+      name: String(c.name ?? '').trim(),
+      phone: String(c.phone ?? '').trim(),
+      entries,
+      createdAt: Number(c.createdAt) || (Date.now() + idx)
+    };
+  });
+}
+
+function saveLocalOnly() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem(NAME_KEY, khataName);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function saveToFirebase() {
+  if (!khataDocRef || isSyncingFromCloud) return;
+  try {
+    await khataDocRef.set({
+      khataName,
+      data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    fbConnected = true;
+    setSyncStatus(`☁️ Firebase Synced - ${data.length} Customers`, true);
+  } catch (err) {
+    fbConnected = false;
+    setSyncStatus(`📴 Saved Locally (Firebase Pending) - ${data.length} Customers`, false);
+  }
+}
+
+function save() {
+  const ok = saveLocalOnly();
+  if (!ok) {
+    alert('Local storage full hai. Backup download kar lein.');
+  }
+  saveToFirebase();
+  return ok;
+}
+
+function createInitialData() {
+  return IMPORTED.map((it, i) => {
+    const name = String(it[0] ?? '').trim();
+    const bal = Number(it[1]) || 0;
+    const entries = [];
+    if (bal > 0) {
+      entries.push({
+        id: 'tx_init_' + (i + 1),
+        type: 'udhar',
+        amt: bal,
+        det: 'Opening Balance - Excel (22 Nov 2022 - 10 Dec 2026)',
+        date: '10 Dec 2026'
+      });
+    } else if (bal < 0) {
+      entries.push({
+        id: 'tx_init_' + (i + 1),
+        type: 'wasuli',
+        amt: Math.abs(bal),
+        det: 'Opening Advance - Excel - Clinic ne dena hai',
+        date: '10 Dec 2026'
+      });
+    }
+    return {
+      id: 'imp_' + (i + 1),
+      name,
+      phone: '',
+      entries,
+      createdAt: Date.now() + i
+    };
+  });
+}
+
+function applyAppTitle() {
+  const titleEl = document.getElementById('appTitle');
+  if (titleEl) titleEl.innerText = '📒 ' + khataName;
+}
+
+function loadLocalFirst() {
+  try {
+    const savedName = localStorage.getItem(NAME_KEY);
+    if (savedName && savedName.trim()) {
+      khataName = savedName.trim();
+    }
+    applyAppTitle();
+
+    const raw = localStorage.getItem(KEY);
+    if (raw !== null) {
+      data = normalizeCustomers(JSON.parse(raw));
+    } else {
+      data = createInitialData();
+      localStorage.setItem(IMPORT_KEY, 'yes');
+      saveLocalOnly();
+    }
+  } catch (e) {
+    data = createInitialData();
+  }
+}
+
+function listenToFirebase() {
+  if (!khataDocRef) {
+    setSyncStatus(`📴 Offline Khata - ${data.length} Customers`, false);
+    return;
+  }
+
+  khataDocRef.onSnapshot(
+    (docSnap) => {
+      if (docSnap.exists) {
+        const cloud = docSnap.data() || {};
+        isSyncingFromCloud = true;
+        if (Array.isArray(cloud.data)) {
+          data = normalizeCustomers(cloud.data);
+        }
+        if (typeof cloud.khataName === 'string' && cloud.khataName.trim()) {
+          khataName = cloud.khataName.trim();
+        }
+        saveLocalOnly();
+        applyAppTitle();
+        isSyncingFromCloud = false;
+
+        fbConnected = true;
+        setSyncStatus(`☁️ Firebase Live - ${data.length} Customers`, true);
+        render();
+        if (activeCustomerId) {
+          const exists = data.some(c => c.id === activeCustomerId);
+          if (exists && document.getElementById('page-customer').classList.contains('active')) {
+            openCustomer(activeCustomerId);
+          }
+        }
+        if (document.getElementById('page-setting').classList.contains('active')) {
+          renderSetting();
+        }
+      } else {
+        fbConnected = true;
+        setSyncStatus(`☁️ Uploading Excel Data to Firebase...`, true);
+        saveToFirebase();
+      }
+    },
+    (error) => {
+      console.warn('Firestore snapshot error:', error);
+      fbConnected = false;
+      setSyncStatus(`📴 Offline Mode (Local Data Active) - ${data.length} Customers`, false);
+    }
+  );
+}
+
+function getBal(c) {
+  const entries = Array.isArray(c.entries) ? c.entries : [];
+  const u = entries.filter(x => x.type === 'udhar').reduce((s, x) => s + (Number(x.amt) || 0), 0);
+  const w = entries.filter(x => x.type === 'wasuli').reduce((s, x) => s + (Number(x.amt) || 0), 0);
+  return u - w;
+}
+
+function getTotals() {
+  let u = 0, w = 0;
+  data.forEach(c => {
+    (c.entries || []).forEach(e => {
+      const amt = Number(e.amt) || 0;
+      if (e.type === 'udhar') u += amt;
+      else if (e.type === 'wasuli') w += amt;
+    });
+  });
+  return { u, w, bal: u - w };
+}
+
+function toggleSortMenu(e) {
+  if (e) e.stopPropagation();
+  const menu = document.getElementById('sortMenu');
+  if (menu) menu.classList.toggle('open');
+}
+
+function closeSortMenu() {
+  const menu = document.getElementById('sortMenu');
+  if (menu) menu.classList.remove('open');
+}
+
+function setSort(mode) {
+  currentSort = mode;
+  const labels = {
+    'name-asc': 'A–Z',
+    'bal-desc': 'High Bal',
+    'bal-asc': 'Low Bal'
+  };
+  const labelEl = document.getElementById('sortLabel');
+  if (labelEl) labelEl.innerText = labels[mode] || 'A–Z';
+
+  document.querySelectorAll('.sort-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.sort === mode);
+  });
+
+  closeSortMenu();
+  render();
+}
+
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('sortWrap');
+  if (wrap && !wrap.contains(e.target)) {
+    closeSortMenu();
+  }
+});
+
+function showPage(p) {
+  closeSortMenu();
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('page-' + p);
+  if (target) target.classList.add('active');
+  if (p === 'home') render();
+  if (p === 'setting') renderSetting();
+}
+
+function render() {
+  const q = (document.getElementById('search').value || '').trim().toLowerCase();
+  const list = document.getElementById('list');
+  const t = getTotals();
+
+  document.getElementById('tCustomers').innerText = data.length;
+  document.getElementById('tUdhar').innerText = t.u.toLocaleString();
+  document.getElementById('tWasuli').innerText = t.w.toLocaleString();
+  document.getElementById('tBaqaya').innerText = t.bal.toLocaleString();
+
+  const filtered = data.filter(c =>
+    (c.name || '').toLowerCase().includes(q) ||
+    (c.phone || '').toLowerCase().includes(q)
+  );
+
+  filtered.sort((a, b) => {
+    if (currentSort === 'bal-desc') {
+      const diff = getBal(b) - getBal(a);
+      if (diff !== 0) return diff;
+    } else if (currentSort === 'bal-asc') {
+      const diff = getBal(a) - getBal(b);
+      if (diff !== 0) return diff;
+    }
+    return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="box" style="text-align:center;color:#64748b">No customers found.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => {
+    const bal = getBal(c);
+    const count = (c.entries || []).length;
+    return `
+      <div class="cust" onclick="openCustomer('${escapeAttr(c.id)}')">
+        <div>
+          <b>${escapeHtml(c.name)}</b><br>
+          <small>${escapeHtml(c.phone || 'No Phone')} • ${count} entries</small>
+        </div>
+        <div class="bal ${bal > 0 ? 'red' : 'green'}">Rs ${bal.toLocaleString()}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSetting() {
+  const t = getTotals();
+  document.getElementById('setKhataName').innerText = khataName;
+  document.getElementById('setTotalCust').innerText = data.length;
+  document.getElementById('setTotalBal').innerText = 'Rs ' + t.bal.toLocaleString();
+  document.getElementById('newKhataName').value = khataName;
+  const setFb = document.getElementById('setFbStatus');
+  if (setFb) {
+    setFb.innerText = fbConnected ? '✅ Connected (afridi-khata-clinic)' : '📴 Offline / Local Cache';
+  }
+}
+
+function saveKhataName() {
+  const v = document.getElementById('newKhataName').value.trim();
+  if (!v) return alert('Naam likhein');
+  khataName = v;
+  applyAppTitle();
+  save();
+  renderSetting();
+  alert('Naam Save Ho Gaya');
+}
+
+function exportBackup() {
+  try {
+    const blob = new Blob([JSON.stringify({ khataName, exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'afridi-khata-excel-backup.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    alert('Backup Download Ho Gaya');
+  } catch (e) {
+    alert('Backup banane mein masla aaya');
+  }
+}
+
+function clearAllData() {
+  if (!confirm('Kya aap waqai SAARA data delete karna chahte hain? Pehle Backup le lein!')) return;
+  if (!confirm('Pakka? Ye wapas nahi aayega!')) return;
+  data = [];
+  save();
+  render();
+  renderSetting();
+  alert('Saara Data Delete Ho Gaya');
+}
+
+function openCustomer(id) {
+  activeCustomerId = id;
+  const c = data.find(x => x.id === id);
+  if (!c) return showPage('home');
+  showPage('customer');
+
+  const bal = getBal(c);
+  document.getElementById('custDetail').innerHTML = `
+    <h3 style="margin:0 0 4px 0">${escapeHtml(c.name)}</h3>
+    <div>📞 ${escapeHtml(c.phone || 'No Phone')}</div>
+    <div style="font-weight:800;margin-top:6px;color:${bal > 0 ? '#dc2626' : '#16a34a'}">Balance: Rs ${bal.toLocaleString()}</div>
+  `;
+
+  const entries = Array.isArray(c.entries) ? c.entries : [];
+  if (entries.length === 0) {
+    document.getElementById('txList').innerHTML = '<div style="color:#64748b">No transactions yet.</div>';
+    return;
+  }
+
+  document.getElementById('txList').innerHTML = entries
+    .slice()
+    .reverse()
+    .map(e => {
+      const isUdhar = e.type === 'udhar';
+      const amt = Number(e.amt) || 0;
+      return `
+        <div class="tx">
+          <div>
+            <span>${isUdhar ? '🔴 Udhar' : '🟢 Wasuli'} - ${escapeHtml(e.det || '')}</span><br>
+            <small style="color:#64748b">${escapeHtml(e.date || '')}</small>
+          </div>
+          <div style="text-align:right">
+            <b style="color:${isUdhar ? '#dc2626' : '#16a34a'}">${isUdhar ? '+' : '-'} ${amt.toLocaleString()}</b>
+            <div class="tx-actions">
+              <button class="btn-grey btn-sm" onclick="editTx('${escapeAttr(e.id)}')">✏️ Edit</button>
+              <button class="btn-red btn-sm" onclick="deleteTx('${escapeAttr(e.id)}')">🗑</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+}
+
+function backToCustomer() {
+  if (activeCustomerId) openCustomer(activeCustomerId);
+  else showPage('home');
+}
+
+function addCustomer() {
+  const name = document.getElementById('newName').value.trim();
+  const phone = document.getElementById('newPhone').value.trim();
+  const openAmt = Number(document.getElementById('newOpen').value) || 0;
+  if (!name) return alert('Name likhein');
+  if (openAmt < 0) return alert('Opening balance negative na likhein');
+
+  const now = Date.now();
+  const entries = [];
+  if (openAmt > 0) {
+    entries.push({
+      id: 'tx_' + now + '_open',
+      type: 'udhar',
+      amt: openAmt,
+      det: 'Opening Balance',
+      date: new Date().toLocaleString()
+    });
+  }
+
+  const cust = {
+    id: 'c_' + now + '_' + Math.random().toString(36).slice(2, 6),
+    name,
+    phone,
+    entries,
+    createdAt: now
+  };
+
+  data.push(cust);
+  save();
+  render();
+  document.getElementById('newName').value = '';
+  document.getElementById('newPhone').value = '';
+  document.getElementById('newOpen').value = '';
+  alert('Customer Saved');
+  showPage('home');
+}
+
+function openTx(type) {
+  pendingTxType = type;
+  document.getElementById('txTitle').innerText = type === 'udhar' ? '➕ Udhar Add' : '💰 Wasuli Add';
+  document.getElementById('txAmt').value = '';
+  document.getElementById('txDet').value = '';
+  showPage('tx');
+}
+
+function saveTx() {
+  const c = data.find(x => x.id === activeCustomerId);
+  if (!c) return;
+  const amt = Number(document.getElementById('txAmt').value) || 0;
+  if (amt <= 0) return alert('Amount likhein');
+  const det = document.getElementById('txDet').value.trim() || (pendingTxType === 'udhar' ? 'Udhar' : 'Wasuli');
+
+  c.entries = c.entries || [];
+  c.entries.push({
+    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    type: pendingTxType,
+    amt,
+    det,
+    date: new Date().toLocaleString()
+  });
+
+  save();
+  alert('Saved');
+  openCustomer(c.id);
+}
+
+function editTx(txId) {
+  const c = data.find(x => x.id === activeCustomerId);
+  if (!c || !Array.isArray(c.entries)) return;
+  const tx = c.entries.find(e => e.id === txId);
+  if (!tx) return;
+
+  const newAmtStr = prompt('Nayi Raqam (Amount) likhein:', String(tx.amt || 0));
+  if (newAmtStr === null) return;
+  const newAmt = Number(newAmtStr);
+  if (!Number.isFinite(newAmt) || newAmt <= 0) return alert('Durust amount likhein');
+
+  const newDet = prompt('Nayi Detail likhein:', tx.det || '');
+  if (newDet === null) return;
+
+  tx.amt = newAmt;
+  tx.det = newDet.trim() || (tx.type === 'udhar' ? 'Udhar' : 'Wasuli');
+  save();
+  openCustomer(c.id);
+}
+
+function deleteTx(txId) {
+  const c = data.find(x => x.id === activeCustomerId);
+  if (!c || !Array.isArray(c.entries)) return;
+  if (!confirm('Kya aap ye entry delete karna chahte hain?')) return;
+  c.entries = c.entries.filter(e => e.id !== txId);
+  save();
+  openCustomer(c.id);
+}
+
+function editCustomer() {
+  const c = data.find(x => x.id === activeCustomerId);
+  if (!c) return;
+  const nn = prompt('New Name', c.name);
+  if (nn === null) return;
+  const np = prompt('New Phone', c.phone || '');
+  if (np === null) return;
+  c.name = nn.trim() || c.name;
+  c.phone = np.trim();
+  save();
+  openCustomer(c.id);
+  render();
+}
+
+function deleteCustomer() {
+  if (!confirm('Delete this customer?')) return;
+  data = data.filter(x => x.id !== activeCustomerId);
+  activeCustomerId = null;
+  save();
+  showPage('home');
+}
+
+document.getElementById('search').addEventListener('input', render);
+loadLocalFirst();
+render();
+listenToFirebase();
+</script>
+</body></html>
